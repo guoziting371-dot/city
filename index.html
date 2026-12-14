@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>元旦双表解码登机牌 · 神秘旅游城市测试</title>
+<style>
+  :root {
+    --blue: #1E3A8A;
+    --blue-dark: #152862;
+    --blue-soft: #EEF2FF;
+    --orange: #EA580C;
+    --orange-soft: #FFF7ED;
+    --paper: #FAF9F6;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --border: #CBD5E1;
+    --line: #E2E8F0;
+    --stamp: #DC2626;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(rgba(30, 58, 138, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 58, 138, 0.03), rgba(234, 88, 12, 0.02));
+    background-size: 20px 20px, 100% 100%;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px 32px;
+  }
+
+  /* 顶部紧凑状态栏 */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(30, 58, 138, 0.18);
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: var(--orange);
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .top-code {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    opacity: 0.9;
+    letter-spacing: 1px;
+  }
+
+  .view {
+    display: none;
+    animation: fadeSlide 0.28s ease-out;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 复古登机牌卡片容器 */
+  .ticket-card {
+    background: var(--card);
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .ticket-header {
+    background: var(--blue);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+  }
+
+  .ticket-header.orange {
+    background: var(--orange);
+  }
+
+  .ticket-body {
+    padding: 18px 16px;
+  }
+
+  /* 撕票齿孔分割线 */
+  .perforation {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+  }
+
+  .perforation::before {
+    content: "";
+    width: 100%;
+    border-top: 2px dashed var(--border);
+  }
+
+  .perforation .notch-l,
+  .perforation .notch-r {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--blue);
+    top: 0;
+  }
+
+  .perforation .notch-l { left: -10px; }
+  .perforation .notch-r { right: -10px; }
+
+  /* 首页 Hero：极简一眼看懂 */
+  .hero-card-clean {
+    background: var(--card);
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 20px 16px 18px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .hero-badge-clean {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange);
+    background: var(--orange-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .hero-card-clean h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--blue);
+    line-height: 1.3;
+  }
+
+  .hero-card-clean .hero-sub {
+    margin: 0 auto 14px;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 360px;
+    line-height: 1.55;
+  }
+
+  .hero-duo-svg {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .how-step-num {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .how-step-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  /* 双入口按钮卡片 */
+  .entry-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .entry-card {
+    background: #fff;
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+    width: 100%;
+    box-shadow: 0 6px 16px rgba(30, 58, 138, 0.07);
+  }
+
+  .entry-card.b-type {
+    border-color: var(--orange);
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.08);
+  }
+
+  .entry-card:active {
+    transform: scale(0.985);
+  }
+
+  .entry-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .entry-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .entry-card.b-type .entry-icon {
+    background: var(--orange-soft);
+    color: var(--orange);
+  }
+
+  .entry-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .entry-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .entry-status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .entry-card.b-type .entry-status {
+    background: var(--orange);
+  }
+
+  /* 解码机区域 */
+  .decoder-box {
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(30, 58, 138, 0.12);
+  }
+
+  .decoder-head {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .decoder-head h2 {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  .decoder-head span {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .decoder-body {
+    padding: 16px;
+  }
+
+  .slot-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .code-slot {
+    background: var(--paper);
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .code-slot label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .code-select {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--blue);
+    font-family: "Courier New", Courier, monospace;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    text-align-last: center;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .code-select.orange {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .slot-cross {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--orange) 0%, #C2410C 100%);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+    transition: transform 0.14s ease, opacity 0.14s ease;
+  }
+
+  .btn-primary.blue {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+    box-shadow: 0 6px 16px rgba(30, 58, 138, 0.25);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue);
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .btn-ghost {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .helper-tip {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* 答题页 */
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .quiz-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .quiz-pill.orange {
+    background: var(--orange-soft);
+    color: var(--orange);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--orange));
+    border-radius: 999px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .question-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0 0 14px;
+    line-height: 1.48;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .option-btn:active {
+    transform: scale(0.99);
+  }
+
+  .option-btn.selected {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue-dark);
+    font-weight: 600;
+  }
+
+  .option-btn.selected.orange-mode {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: #9A3412;
+  }
+
+  .opt-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-top: 1px;
+  }
+
+  .option-btn.selected .opt-letter {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .option-btn.selected.orange-mode .opt-letter {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+  }
+
+  /* 单卷密码输出页 */
+  .cipher-stamp-box {
+    text-align: center;
+    padding: 20px 14px;
+  }
+
+  .cipher-big {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 108px;
+    height: 108px;
+    border-radius: 24px;
+    background: var(--blue);
+    color: #fff;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 56px;
+    font-weight: 900;
+    box-shadow: 0 12px 28px rgba(30, 58, 138, 0.28);
+    margin: 10px 0 14px;
+    position: relative;
+  }
+
+  .cipher-big.orange {
+    background: var(--orange);
+    box-shadow: 0 12px 28px rgba(234, 88, 12, 0.28);
+  }
+
+  .cipher-big::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.45);
+    border-radius: 18px;
+  }
+
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* 双表解码动画阶段 */
+  .matrix-stage {
+    padding: 16px;
+    text-align: center;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 3px;
+    margin: 14px 0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10px;
+  }
+
+  .m-cell {
+    padding: 6px 2px;
+    border-radius: 5px;
+    background: var(--paper);
+    color: var(--muted);
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+
+  .m-head {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .m-cell.row-hi,
+  .m-cell.col-hi {
+    background: #FED7AA;
+    color: #9A3412;
+  }
+
+  .m-cell.target-hi {
+    background: var(--orange);
+    color: #fff;
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2px var(--blue);
+    z-index: 2;
+  }
+
+  .step-banner {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .mcode-reveal {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--orange);
+    letter-spacing: 2px;
+    margin: 6px 0;
+  }
+
+  /* 登机牌结果页 */
+  .boarding-pass {
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(30, 58, 138, 0.16);
+    animation: flipReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes flipReveal {
+    0% { opacity: 0; transform: perspective(900px) rotateX(18deg) scale(0.95); }
+    100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1); }
+  }
+
+  .bp-top {
+    background: var(--blue);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bp-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 8px;
+    gap: 8px;
+  }
+
+  .bp-pair {
+    text-align: left;
+  }
+
+  .bp-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+  }
+
+  .bp-city {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--blue);
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+
+  .bp-vibe {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .bp-stamp {
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    font-family: "Courier New", Courier, monospace;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transform: rotate(-8deg);
+    flex-shrink: 0;
+  }
+
+  .bp-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 16px 12px;
+    background: var(--paper);
+    margin: 8px 16px 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+
+  .bp-meta-item div:first-child {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .bp-meta-item div:last-child {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .playcard {
+    margin: 12px 16px 16px;
+    background: linear-gradient(135deg, #FFF7ED 0%, #FAF9F6 100%);
+    border: 1.5px solid #FDBA74;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .playcard-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--orange);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .playcard-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .playcard-list li {
+    font-size: 13px;
+    color: var(--ink);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .playcard-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .barcode {
+    height: 34px;
+    margin: 0 16px 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0px, var(--ink) 2px,
+      transparent 2px, transparent 5px,
+      var(--ink) 5px, var(--ink) 6px,
+      transparent 6px, transparent 9px,
+      var(--ink) 9px, var(--ink) 12px,
+      transparent 12px, transparent 15px
+    );
+    opacity: 0.78;
+    border-radius: 2px;
+  }
+
+  /* 弹窗与 Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .poster-preview {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    margin: 10px 0;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-left">
+      <span class="brand-badge">元旦跨年</span>
+      <span class="brand-title">双人旅游搭子选城测试</span>
+    </div>
+    <span class="top-code">双人合拍</span>
+  </header>
+
+  <!-- 视图 1：首页 -->
+  <section id="view-home" class="view active">
+    <div class="hero-card-clean">
+      <span class="hero-badge-clean">情侣 · 闺蜜 · 旅游搭子专属</span>
+      <h1>元旦和 TA 去哪玩？</h1>
+      <p class="hero-sub">测测你们最合拍的跨年城市！两人各自选一卷做题，把两人的结果合在一起，就能解锁专属目的地和 3 天 2 夜攻略。</p>
+
+      <div class="hero-duo-svg">
+        <!-- 双人 Q 版旅游搭子小人 SVG -->
+        <svg viewBox="0 0 210 104" width="196" height="96" aria-label="双人Q版旅游搭子小人">
+          <ellipse cx="105" cy="94" rx="82" ry="7" fill="#E2E8F0"/>
+          <!-- 左边小人（克莱因蓝） -->
+          <rect x="34" y="46" width="16" height="24" rx="6" fill="#EA580C" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="46" y="48" width="28" height="28" rx="10" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="50" y="75" width="7" height="13" rx="3.5" fill="#0F172A"/>
+          <rect x="63" y="75" width="7" height="13" rx="3.5" fill="#0F172A"/>
+          <circle cx="60" cy="33" r="18" fill="#FDE68A" stroke="#0F172A" stroke-width="2.2"/>
+          <path d="M42 29 Q60 12 78 29 Z" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.2"/>
+          <circle cx="54" cy="34" r="2.3" fill="#0F172A"/>
+          <circle cx="66" cy="34" r="2.3" fill="#0F172A"/>
+          <path d="M56 39 Q60 43 64 39" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+
+          <!-- 中间连接小爱心/机票 -->
+          <path d="M105 44 C105 39, 97 37, 97 43 C97 48, 105 53, 105 53 C105 53, 113 48, 113 43 C113 37, 105 39, 105 44 Z" fill="#EA580C"/>
+
+          <!-- 右边小人（暖日落橙） -->
+          <rect x="160" y="46" width="16" height="24" rx="6" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="136" y="48" width="28" height="28" rx="10" fill="#EA580C" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="140" y="75" width="7" height="13" rx="3.5" fill="#0F172A"/>
+          <rect x="153" y="75" width="7" height="13" rx="3.5" fill="#0F172A"/>
+          <circle cx="150" cy="33" r="18" fill="#FDE68A" stroke="#0F172A" stroke-width="2.2"/>
+          <path d="M132 29 Q150 12 168 29 Z" fill="#EA580C" stroke="#0F172A" stroke-width="2.2"/>
+          <circle cx="144" cy="34" r="2.3" fill="#0F172A"/>
+          <circle cx="156" cy="34" r="2.3" fill="#0F172A"/>
+          <path d="M146 39 Q150 43 154 39" fill="none" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="how-steps">
+        <div>
+          <span class="how-step-num">1</span>
+          <div class="how-step-text">一人做数字卷<br>一人做字母卷</div>
+        </div>
+        <div>
+          <span class="how-step-num">2</span>
+          <div class="how-step-text">各自得出密码<br>填入下方解码机</div>
+        </div>
+        <div>
+          <span class="how-step-num">3</span>
+          <div class="how-step-text">揭晓合拍城市<br>生成专属登机牌</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 两个入口 -->
+    <div class="entry-grid">
+      <button type="button" class="entry-card" id="btn-start-num">
+        <div class="entry-left">
+          <div class="entry-icon">1–8</div>
+          <div>
+            <div class="entry-title">密码A · 数字卷（1–8）</div>
+            <div class="entry-sub" id="status-num-sub">第 1 个人点这里 · 22 题测旅行气质</div>
+          </div>
+        </div>
+        <span class="entry-status" id="status-num-badge">开始作答</span>
+      </button>
+
+      <button type="button" class="entry-card b-type" id="btn-start-let">
+        <div class="entry-left">
+          <div class="entry-icon">A–H</div>
+          <div>
+            <div class="entry-title">密码B · 字母卷（A–H）</div>
+            <div class="entry-sub" id="status-let-sub">第 2 个人点这里 · 22 题测游玩节奏</div>
+          </div>
+        </div>
+        <span class="entry-status" id="status-let-badge">开始作答</span>
+      </button>
+    </div>
+
+    <!-- 底部双表解码机 -->
+    <div class="decoder-box">
+      <div class="decoder-head">
+        <h2>双表解码机</h2>
+        <span>8×8 MATRIX</span>
+      </div>
+      <div class="decoder-body">
+        <div class="slot-row">
+          <div class="code-slot">
+            <label for="select-num">密码A（数字 1–8）</label>
+            <select id="select-num" class="code-select">
+              <option value="">待填入</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+          <div class="slot-cross">×</div>
+          <div class="code-slot">
+            <label for="select-let">密码B（字母 A–H）</label>
+            <select id="select-let" class="code-select orange">
+              <option value="">待填入</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+              <option value="F">F</option>
+              <option value="G">G</option>
+              <option value="H">H</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" id="btn-decode">启动双表解码 · 生成登机牌</button>
+        <div class="helper-tip">完成测试会自动填入对应栏位，也可直接输入两人的密码交叉解码</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 2：答题页 -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-topbar">
+      <button type="button" class="btn-ghost" id="btn-quiz-home">← 返回大厅</button>
+      <span class="quiz-pill" id="quiz-mode-pill">密码A · 数字卷</span>
+      <span class="quiz-pill" id="quiz-progress-text">1 / 22</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="quiz-progress-bar"></div>
+    </div>
+    <div class="ticket-card">
+      <div class="ticket-header" id="quiz-card-header">
+        <span>QUESTIONNAIRE</span>
+        <span id="quiz-q-code">Q-01</span>
+      </div>
+      <div class="ticket-body">
+        <h2 class="question-title" id="quiz-question-text"></h2>
+        <div class="options-list" id="quiz-options"></div>
+        <div class="quiz-nav">
+          <button type="button" class="btn-ghost" id="btn-prev-q">← 上一题</button>
+          <span style="font-size:12px;color:var(--muted);" id="quiz-hint">点击选项自动进入下一题</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 3：单卷密码输出页 -->
+  <section id="view-single-result" class="view">
+    <div class="ticket-card">
+      <div class="ticket-header" id="single-header">
+        <span>CIPHER GENERATED</span>
+        <span>CONFIDENTIAL</span>
+      </div>
+      <div class="ticket-body cipher-stamp-box">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);" id="single-label">你的专属旅行密码已生成</div>
+        <div class="cipher-big" id="single-code-box">4</div>
+        <div style="font-size:14px;color:var(--ink);font-weight:700;" id="single-desc">请把这枚单字符密码发给你的同行搭档，或直接进入双表解码机</div>
+        <div class="action-stack">
+          <button type="button" class="btn-primary" id="btn-copy-single">复制我的密码</button>
+          <button type="button" class="btn-secondary" id="btn-go-other-quiz">我来替 TA 测另一卷</button>
+          <button type="button" class="btn-ghost" id="btn-single-to-decoder">前往底部双表解码机 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 4：双表解码动画 & 登机牌结果页 -->
+  <section id="view-result" class="view">
+    <!-- 第一步：8x8 矩阵定位动画 -->
+    <div class="ticket-card" id="step1-card">
+      <div class="ticket-header">
+        <span>STEP 01 // MATRIX LOCK</span>
+        <span id="anim-pair-tag">4 × E</span>
+      </div>
+      <div class="matrix-stage">
+        <span class="step-banner" id="anim-step-label">正在对照表格一（8×8 旅行磁极矩阵）…</span>
+        <div class="mcode-reveal" id="anim-mcode">M-??</div>
+        <div class="matrix-grid" id="matrix-grid"></div>
+      </div>
+    </div>
+
+    <!-- 第二步：翻开登机牌 -->
+    <div id="step2-wrap" style="display:none;">
+      <div class="boarding-pass">
+        <div class="bp-top">
+          <div>
+            <div style="font-size:11px;opacity:0.8;letter-spacing:1px;">NEW YEAR EVE FLIGHT</div>
+            <div style="font-size:15px;font-weight:800;">元旦双表解码登机牌</div>
+          </div>
+          <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="rgba(255,255,255,0.16)"/>
+            <path d="M12 27 L36 17 L30 33 L24 26 L18 32 Z" fill="#EA580C" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="bp-route">
+          <div class="bp-pair">
+            <div class="bp-label">FINAL DESTINATION // 落地城市</div>
+            <div class="bp-city" id="res-city">景德镇</div>
+            <span class="bp-vibe" id="res-vibe">瓷都慢调文艺村</span>
+          </div>
+          <div class="bp-stamp" id="res-stamp">M-12<br>CONFIRMED</div>
+        </div>
+
+        <div class="bp-meta-grid">
+          <div class="bp-meta-item">
+            <div>密码A · 数字</div>
+            <div id="res-num">4</div>
+          </div>
+          <div class="bp-meta-item">
+            <div>密码B · 字母</div>
+            <div id="res-let">E</div>
+          </div>
+          <div class="bp-meta-item">
+            <div>旅行代号</div>
+            <div id="res-mcode">M-12</div>
+          </div>
+        </div>
+
+        <div class="perforation">
+          <span class="notch-l"></span>
+          <span class="notch-r"></span>
+        </div>
+
+        <div class="playcard">
+          <div class="playcard-title">
+            <span>✈ 3天2夜隐藏玩法卡</span>
+          </div>
+          <ul class="playcard-list" id="res-play-list"></ul>
+        </div>
+
+        <div class="barcode"></div>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" class="btn-primary" id="btn-gen-poster">生成复古登机牌海报保存</button>
+        <button type="button" class="btn-secondary" id="btn-back-home-res">返回首页重测 / 换一组密码</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 海报弹窗 -->
+<div class="modal-backdrop" id="poster-modal">
+  <div class="modal-card">
+    <div style="font-size:16px;font-weight:800;color:var(--blue);">复古登机牌海报已生成</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px;">长按下方图片即可保存至相册，或点击下载</div>
+    <img id="poster-img" class="poster-preview" alt="复古登机牌海报">
+    <div class="action-stack" style="margin-top:8px;">
+      <a id="poster-download" class="btn-primary" style="text-decoration:none;display:block;" download="元旦登机牌.png">下载高清海报</a>
+      <button type="button" class="btn-secondary" id="btn-close-modal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 22道数字卷题库（选项索引 0..7 对应 1..8）
+  const NUM_QUESTIONS = [
+    { q: "元旦清晨醒来，你拉开窗帘最希望第一眼看见的色彩是？", opts: ["刺眼干净的纯白反光", "带着咸味的海面浅蓝", "红油辣椒般热烈浓郁的橘红", "刚下过雨的青苔与苍绿", "复古红砖墙在太阳下的暖褐色", "太阳升起前冷冽的粉紫色天际线", "霓虹灯牌和夜市灯泡的亮黄色", "古旧木门和青石板的灰棕色"] },
+    { q: "你捡到一张没有写地名的元旦车票，票根背面的暗纹水印是？", opts: ["一片六角形的冰晶", "一朵翻涌的浪花", "一串红灯笼", "一座被云雾缠绕的山峰", "一只正在打盹的石狮子", "一轮挂在沙漠或草原尽头的落日", "一条蜿蜒闪烁的跨江大桥", "一扇雕花木窗棂"] },
+    { q: "走进一家只营业三天的神秘杂货铺，你最想带走哪件东西？", opts: ["一副能听见雪落声音的耳罩", "一个装着热带海风的玻璃贝壳", "一本写满街头暗号的美食手账", "一只手工烧制、釉色不均的粗陶杯", "一台只能拍黑白颗粒感的胶片机", "一条织满民族图腾的厚实披肩", "一张 24 小时不打烊的游戏厅通行卡", "一把刻着古老纹样的铜质书签"] },
+    { q: "如果把这次元旦三天假期比作一种食物的口感，你希望它是？", opts: ["冰糖葫芦咬下去“嘎嘣”一声的脆甜", "冰镇椰子水顺着喉咙滑下去的清冽", "滚烫麻辣火锅里刚捞出来的满足感", "刚泡好的高山乌龙茶微微回甘的清香", "慢火炖煮八小时的老汤般醇厚", "烤羊排外焦里嫩撒上孜然的豪迈", "夜市里边走边吃的酥脆小吃拼盘", "糯叽叽、带着桂花糖浆的江南糕点"] },
+    { q: "凌晨五点半，如果有人叫醒你去看一样东西，哪件事能让你立刻从被窝弹起来？", opts: ["零下二十度泼水成冰的金色朝霞", "橘子海一般的海上日出", "菜市场刚出笼的第一锅热气早茶", "山谷里像牛奶一样流淌的晨雾", "古城钟楼敲响新年的第一声回音", "阳光一点点染红雪山顶端的日照金山", "没睡醒的城市霓虹灯慢慢熄灭的瞬间", "清晨无人的石板桥和摇橹船"] },
+    { q: "旅途中你最喜欢听到的环境白噪音是？", opts: ["脚踩在厚厚积雪上“咯吱咯吱”的声音", "海浪一遍遍拍打沙滩又退去的声音", "菜市场、大排档里此起彼伏的方言吆喝声", "风吹过竹林和古寺檐角的风铃声", "自行车铃铛穿过老胡同的清脆声", "空旷原野上呼啸而过的大风声", "地铁进站声和街头吉他弹唱的混合声", "细雨打在青瓦和芭蕉叶上的滴答声"] },
+    { q: "在陌生的城市街头突然迷路，手机还刚好没电了，你会？", opts: ["找个亮堂温暖的小店喝杯热饮顺便充个电", "顺着有海风吹过来的方向一直往前走", "哪条巷子飘来香味就往哪条巷子钻", "随便找个路边石阶坐下发呆，观察过路的人", "找街边摇蒲扇或晒太阳的本地老人问路顺便聊天", "干脆抬头认准远处的山峰或地标当方向", "跟着人群最热闹的方向走，准没错", "沿着河道或城墙慢慢走，总能走出去"] },
+    { q: "如果你在旅途中一定要买一件“带回家有点占地方但就是想买”的纪念品，你选？", opts: ["一个俄罗斯套娃或冰雕水晶球", "一顶草编渔夫帽和一串贝壳风铃", "三大包真空包装的当地辣酱和卤味", "一个当地手艺人刚拉坯做好的茶壶", "一叠老城区的手绘明信片和印章本", "一块很有异域风情的挂毯或银饰", "潮流文创店里设计感很强的帆布包和冰箱贴", "一把油纸伞或一盒传统苏式糕点"] },
+    { q: "假如只给你 100 块钱在当地的夜市随便花，你会怎么花？", opts: ["买烤冷面、俄式红肠和一根超大冰糖葫芦", "买两个现开大椰子加一份海鲜烧烤", "从街头吃到街尾，每样小吃都只买最小份尝味道", "买一束当地特色鲜花和一杯手冲咖啡", "买两碗正宗非遗传统甜品和老字号点心", "买一串大肉串配一瓶当地特色果酒或奶啤", "喝一杯网红限定奶茶再抓两个娃娃", "买几块现蒸定胜糕和一盏纸灯笼"] },
+    { q: "旅途中你最希望同行的人在什么时刻抓拍你？", opts: ["裹成一只大粽子在雪地里扬起雪花大笑", "穿着短袖踩在沙滩上回头看镜头的瞬间", "嘴里塞满美食、端着小碗两眼放光的时候", "在阳光透进院子的咖啡馆里安静看书/喝茶", "站在斑驳的红墙或古庙门前若有所思的侧影", "站在草原或高原公路中间张开双臂吹风", "在炫酷的立体建筑和霓虹夜景里摆 Pose", "撑着伞走在安静的古镇小桥上的背影"] },
+    { q: "以下哪种交通工具最能给你带来“我在度假”的快乐？", opts: ["狗拉雪橇或穿过林海雪原的绿皮慢火车", "沿着海岸线一路吹风的敞篷小电驴", "随时可以停下来买小吃的共享单车", "摇摇晃晃穿过田野和湖边的小巴士", "城市里叮当作响的复古有轨电车", "在无边公路上自由飞驰的越野车", "穿楼而过或跨越大江的空中索道/轻轨", "听着桨声咿呀的水上乌篷船"] },
+    { q: "如果元旦三天只能住一种类型的房间，你选？", opts: ["推开门就是厚厚雪堆的温暖火炕木屋", "躺在床上就能听见海浪拍岸的海景露台房", "下楼走两步就是百年老字号早餐店的市中心酒店", "藏在半山腰或竹林里、带院子的设计师民宿", "保留着老式红砖或骑楼天井的历史客栈", "抬头就能看到满天银河的星空帐篷或牧场小屋", "高层全景落地窗、楼下全是商场和地铁的公寓", "推开木窗下面就是小桥流水人家的临河客栈"] },
+    { q: "你对“旅途中的温度”最真实的生理偏好是？", opts: ["越冷越兴奋！最好零下十度看雾凇", "绝对要暖和！只想脱掉羽绒服穿卫衣甚至短袖", "无所谓冷热，室内暖和、吃得热乎就行", "十几度微凉、阳光晒在背上暖洋洋的最好", "干爽清冷，适合穿着大衣围巾慢慢逛", "昼夜温差大，白天晒太阳晚上烤火炉", "城市常规冬季气温，走起来不冻脸就行", "湿润微凉的江南冬日，适合躲进屋里喝热茶"] },
+    { q: "如果要挑一部电影作为你这趟元旦旅行的 BGM 基调，你选？", opts: ["《情书》——雪国、纯净、浪漫的冬日童话", "《海街日记》——海风、阳光、慵懒的海岸日常", "《食神》/《风味人间》——热气腾腾的烟火美食", "《去有风的地方》——慢节奏、发呆与自我治愈", "《刺客聂隐娘》或古风历史片——厚重人文质感", "《白日梦想家》——辽阔自然与天地自由", "《重庆森林》——迷幻、魔幻与现代都市气息", "《花样年华》——温婉细腻的江南旧时光"] },
+    { q: "旅途最后一天晚上，你发现还有 2 小时空闲，你会怎么打发？", opts: ["冲进搓澡堂/雪地温泉泡个透", "在海滩礁石边静静看最后一场橘色落日", "再去吃一顿离开前绝对不能留遗憾的硬菜", "在独立书店挑两张明信片写给未来的自己", "爬上古城墙或钟鼓楼看整座城市亮起灯", "找个开阔的高坡等天黑看第一颗星星亮起", "找家网红清吧或 Livehouse 听歌微醺", "沿着河岸走完最后一公里，买点茶点带走"] },
+    { q: "你平时在社交媒体刷到哪类图文最容易心动收藏？", opts: ["“零下20度童话世界全攻略！”", "“25℃过冬！国内最舒服的看海小城”", "“为了吃这口，我专门飞了一趟这个城市！”", "“辞职/请假去这座小城发呆三天吧”", "“这座城市半部历史都在巷子里”", "“人生建议：一定要去一次的旷野与雪山”", "“8D魔幻都市/不夜城跨年打卡路线”", "“烟雨江南里的冬日慢生活”"] },
+    { q: "假如下一秒你可以通过任意门去一个地方吃晚饭，你选？", opts: ["冰屋里吃滚烫的铁锅炖大鹅", "椰子树下吹着海风吃现捞海鲜大排档", "巷子深处塑料凳上的正宗麻辣牛油锅", "稻田边上的精致私房菌菇汤锅", "百年老字号里的地道传统面食/小吃宴", "蒙古包或木屋里烤得滋滋冒油的羊肉", "霓虹闪烁的江边吃江湖菜配冰啤酒", "临河老茶馆二楼吃清淡鲜美的河鲜小炒"] },
+    { q: "你最受不了旅行中出现哪种“扫兴瞬间”？", opts: ["雪下得不够大或者化成了脏兮兮的冰水", "天气阴沉沉的又冷又湿，完全见不到太阳", "街上全是千篇一律的网红烤肠，找不到地道美食", "到处是举着小旗子的旅行团，吵得脑壳疼", "一座城市全是新建的玻璃大楼，一点故事感都没有", "风景太小家子气，放眼望去全是人头和电线杆", "晚上八点全城就黑灯瞎火没地方可去了", "行程赶得像打仗，完全没有时间慢慢散步"] },
+    { q: "如果让你给这趟旅行起一个不剧透的代号，你选？", opts: ["零度白夜", "热带逃亡", "碳水狂欢", "莫奈花园", "时光胶囊", "旷野之息", "赛博霓虹", "江南旧梦"] },
+    { q: "假设这次旅行是一场梦，醒来后手里残留的感觉是？", opts: ["指尖冰凉但心里滚烫", "皮肤晒得暖洋洋的，带着一丝海风盐味", "嘴巴里还回味着椒麻鲜香", "整个人轻飘飘的，像卸下了所有焦虑", "脑海里装满了古老又鲜活的故事", "胸口像被旷野的风吹开一样辽阔", "耳边还回响着快乐的喧嚣与笑声", "像刚读完一首平仄温柔的古诗"] },
+    { q: "如果元旦后回到工位，你最想在桌面上摆一张什么照片？", opts: ["漫天飘雪里笑得像傻瓜一样的合照", "一望无际的果冻海和椰子树影", "满满一桌色香味俱全的美食俯拍", "阳光洒在手冲咖啡和山景上的午后", "夕阳下古建筑屋檐和飞鸟的剪影", "雪山脚下公路尽头的背影", "璀璨城市夜景跨年倒数烟花", "雨后青石板倒映灯笼的静谧瞬间"] },
+    { q: "（终局密码）最后凭直觉选一个最心动的意象密码：", opts: ["霜雪之境", "暖屿之风", "市井烟火", "归园慢调", "旧城故事", "苍穹旷野", "星夜霓虹", "烟雨长廊"] }
+  ];
+
+  // 22道字母卷题库（选项索引 0..7 对应 A..H）
+  const LET_QUESTIONS = [
+    { q: "元旦三天假期即将开始，你收拾好行李站在门口，你最希望门外等待你们的节奏是？", opts: ["睡到自然醒，10点后慢慢出门晒太阳", "8点半起床，精准直奔第一家排队老字号", "7点前准时出发，一个绝美机位都不放过", "没有计划，走到哪条路顺眼就拐进去", "上午躺平休息，下午逛馆看展晚上微醺", "白天暴走探索自然奇观，晚上回房躺尸", "一天至少打卡 5 家宝藏美食小店不重样", "找个有山有水的地方住下来，哪里都不赶"] },
+    { q: "如果你的旅行背包只能带三件“非必需品”，你会塞哪一组？", opts: ["真丝眼罩 + 香薰蜡烛 + 漂亮睡衣", "健胃消食片 + 湿巾 + 便携折叠筷", "三脚架 + 补光灯 + 备用电池五块", "速写本 + 彩铅 + 降噪耳机", "墨镜 + 复古胶片机 + 蓝牙小音箱", "冲锋衣 + 防滑冰爪 + 急救暖宝宝", "胃药 + 保温杯 + 提前打印的美食地图", "两本一直没看完的闲书 + 一罐好茶叶"] },
+    { q: "在陌生的城市打车时，你最喜欢听出租车司机聊什么？", opts: ["这里哪家 SPA、温泉或咖啡馆最舒服", "本地人私藏、外地游客绝对找不到的苍蝇馆子", "哪个观景台看日出日落完全不用排队", "这座城市以前发生过的奇闻轶事和历史", "晚上去哪条街散步最有年轻人的氛围", "周边哪座山、哪条公路开过去风景最野", "这条街从早到晚哪家小吃摊排最长队", "这里的人平时周末都去哪里发呆喝茶"] },
+    { q: "遇到一家网上吹爆但现场排队要 1 小时的网红店，你的第一反应是？", opts: ["立刻掉头走人，假期绝不浪费在排队上", "如果是顶流美食，一边聊八卦一边排半小时也行", "只要出片机位绝无仅有，排一小时也认了", "绕去旁边没人去的巷子，自己发掘宝藏平替", "先去隔壁买杯酒或咖啡坐着，等快排到了再过来", "绝不凑这个热闹，不如多留时间去大自然里逛", "先拿个号，然后去旁边摊位先垫垫肚子再回来吃", "算了，找个安静没人的小馆子随便吃一口吧"] },
+    { q: "关于这次元旦旅行的“每日步数上限”，你的心理舒适区是？", opts: ["6000步封顶，能打车绝不走路", "15000步左右，全当为了吃下一顿消食", "25000步起跳，特种兵精神永不言败", "12000步左右，边走边停全凭心情", "10000步左右，优雅逛街拍照为主", "20000步以上，只要风景壮丽爬山也行", "18000步左右，从早市走到夜市嘴不停", "8000步以内，找个院子晒太阳就够了"] },
+    { q: "如果伴侣在旅行第二天突然说“好累啊今天不想动了”，你会？", opts: ["“太好了我也正想赖床，今天咱们点外卖躺平！”", "“那我下楼给你买好最有名的早茶带上来吃！”", "有点焦急，但还是陪着休息半天再下午冲一冲", "“正好！我刚发现酒店楼下有家有意思的小店去晃晃”", "“那我们在酒店泡个澡放放音乐，晚上再出门”", "稍微调整路线，把需要爬山的换成包车直达观景台", "“行，那你休息，我把附近几家小吃打包回来开趴体”", "“太懂事了！本来今天我就打算带你去茶馆发呆的”"] },
+    { q: "选餐厅时，你最看重以下哪个指标？", opts: ["座位舒服、光线好看、不用等位", "味道绝对正宗，哪怕环境像菜市场也没事", "露台风景好或者装潢超级出片", "老板有个性、菜单随季节变化的小众店", "音乐好听、酒水不错、适合微醺聊天", "能吃到当地特有、其他城市完全见不到的食材", "价格实惠分量足，一条街可以连吃五家", "安静清幽，最好能看到院子里的树或水面"] },
+    { q: "旅行中如果突然遇到计划外的大雨或大风，你的情绪是？", opts: ["毫无波澜，正好躲在酒店舒服睡觉", "立刻打开美食榜，找一家室内热乎乎的店吃起来", "有点沮丧，赶紧查明天几点能放晴", "觉得雨中的城市别有一番韵味，撑伞去博物馆", "钻进一家复古书店或清吧，听着雨声喝东西", "穿上冲锋衣照样看风景，雨雾天更有大片感", "买把透明伞继续去逛室内菜市场或小吃街", "在民宿檐下听雨喝茶，觉得这才是度假"] },
+    { q: "回到家整理这趟旅行的相册时，你发现占比最多的是？", opts: ["酒店床品、窗外风景和两人松弛的睡衣自拍", "各种美食特写、举杯瞬间和空盘子", "构图完美的全身穿搭照和经典地标打卡照", "路边的野猫、老招牌、建筑局部和光影碎片", "微醺的夜景、胶片感虚焦照片和路边咖啡杯", "雪山、大海、公路等大场景风光大片", "夜市摊位、冒烟的烤串和两张吃得鼓鼓的脸", "树影、水面、茶杯和安静的背影照"] },
+    { q: "对于“做旅游攻略”这件事，你在关系里通常扮演？", opts: ["甩手掌柜，负责夸“你安排得真好”", "首席美食官，只负责列“必吃清单”", "精确到分钟的行程总指挥", "灵感搜集者，收集一堆小众冷门好去处", "氛围组导演，负责找好看的酒店和穿搭建议", "户外安全员，负责查天气、路况和装备", "夜市雷达，走到哪都知道附近有什么好吃的", "随缘佛系派，到了当地再看心情决定去哪"] },
+    { q: "晚上十点以后，如果体力还剩 30%，你最想干嘛？", opts: ["敷个面膜泡脚看综艺早点睡", "穿着拖鞋下楼打包一份宵夜回房间吃", "去当地最著名的夜间地标拍夜景大片", "在几乎没人的老街道散步消食聊天", "去找一家隐秘小酒馆喝一杯微醺特调", "在零光污染的地方抬头看一次真正的星空", "冲进夜市再来一轮烧烤配本地汽水", "回民宿阳台泡一壶热茶听风声"] },
+    { q: "如果这趟旅行有一项“隐藏消费”你完全不心疼花钱，那是？", opts: ["升级成带私人汤池或无敌海景的豪华房型", "吃一顿人均虽高但极度正宗的当地特色大餐", "约当地旅拍摄影师拍一组绝美纪念照", "买一张小众艺术展门票或体验一次非遗手作", "在非常有格调的买手店或酒廊消费", "包车去交通不便但风景绝美的秘境", "把菜市场和小吃街从头包圆吃到尾", "多住一晚安静的民宿什么都不干"] },
+    { q: "你和伴侣在旅途中意见不合时，哪种情况最容易让你妥协？", opts: ["“走太多路了，咱们打车去躺着吧”", "“前面那家店据说超好吃，咱们去试试！”", "“这个机位一生可能只来这一次，拍完就走”", "“那边人好少，我们去小巷子里看看吧”", "“那家店装修好有感觉，进去坐坐吧”", "“山顶风景肯定绝美，咬咬牙冲上去！”", "“走，请你吃当地最有名的甜品/小吃！”", "“今天先不赶景点了，就在湖边吹风吧”"] },
+    { q: "在酒店退房前的最后半小时，你通常在干嘛？", opts: ["赖到最后一分钟才恋恋不舍爬起来", "在收拾行李，顺便把昨晚没吃完的零食消灭掉", "疯狂在房间好看的角落补拍最后几张照片", "仔细检查有没有落下东西，给桌面留张感谢小纸条", "放着音乐慢悠悠化妆整理发型", "把所有户外装备、充电宝高效塞进背包里", "已经查好去车站路上顺便再买哪家伴手礼", "坐在窗边最后喝一杯水，安静和这个房间告别"] },
+    { q: "你理想中的“完美假期后劲”是？", opts: ["睡够了觉，感觉浑身电量充满 100%", "胖了三斤但灵魂得到了极致的抚慰", "发了一条收获两百个赞的朋友圈九宫格", "对生活突然有了新的灵感和温柔", "歌单里多了几首一听就会想起那几天的歌", "觉得世界好大，自己的烦恼变得好渺小", "回公司后逢人就狂安利那边的美食", "心里变得像湖水一样平静安宁"] },
+    { q: "如果给你的旅行风格贴一个动物标签，你觉得自己最像？", opts: ["晒太阳的树懒", "到处觅食的小仓鼠", "精力旺盛的边境牧羊犬", "喜欢钻小巷子探险的狸花猫", "优雅慢条斯理的布偶猫", "喜欢奔跑在旷野的雪橇犬/骏马", "快乐贪吃的圆滚滚熊猫", "在水边泡澡放空的卡皮巴拉"] },
+    { q: "挑选旅行伴手礼送给关系最好的朋友，你第一反应买？", opts: ["高颜值的香薰护手霜或睡衣小物", "本地人最爱吃的真空糕点、肉干或调味料", "景区联名款文创冰箱贴和明信片", "小众手工作坊买的陶瓷杯或布艺包", "当地特色小酒、咖啡豆或艺术画册", "户外特色饰品、石头或矿石摆件", "一大袋各种口味的街头特色零嘴", "一包当地特产好茶或干花茶包"] },
+    { q: "如果这趟旅行是一本书，你希望它的目录长什么样？", opts: ["《睡到十一点》/《躺平指南》", "《从早吃到晚》/《味蕾大冒险》", "《追光三天》/《绝美机位全记录》", "《无名巷弄》/《城市漫游笔记》", "《微醺时分》/《冬日电影感》", "《山海之间》/《风的形状》", "《街头烟火》/《夜市不眠夜》", "《偷得浮生》/《慢半拍时光》"] },
+    { q: "你最害怕同行的人在旅途中说哪句话？", opts: ["“快点快点！再不起来太阳都要晒屁股了！”", "“随便吃口麦当劳垫垫肚子吧，别浪费时间找吃的”", "“今天好累啊，那个网红景点我们不去了吧”", "“这破巷子有什么好看的，去大商场逛逛吧”", "“哎呀别拍了，随便找个大排档坐下吃吧”", "“外面好冷好晒，咱们一直待在酒店吹空调多好”", "“我最近减肥，晚上就不吃夜宵了你自己吃吧”", "“还有 10 分钟大巴就要走了，赶紧跑！”"] },
+    { q: "假如你们在火车/飞机上邻座是一位健谈的陌生人，你会怎么介绍你们这趟旅行？", opts: ["“没啥计划，找个暖和舒服的地方换张床睡觉”", "“纯为了吃！列了满满两页清单”", "“时间紧任务重，要把必去打卡点全刷一遍”", "“随便逛逛，看看这座城市普通人的日常”", "“出来度个小假，拍拍照喝点小酒放松一下”", "“想去看看一直向往的大自然风光”", "“冲着当地夜市和小吃街来的！”", "“工作太累了，找个安静的地方发发呆”"] },
+    { q: "在一个完全陌生的城市，什么瞬间会让你突然觉得“好幸福”？", opts: ["下午三点阳光照在酒店雪白的被子上", "第一口咬下去发现比想象中还好吃十倍", "赶在最后一秒拍到了绝美的日落剪影", "偶然拐进一条没人知道的绝美老巷子", "晚上微醺着牵手走在安静好看的街头", "站在高处被壮阔的大自然震撼到失语", "两个人捧着一堆小吃在路边笑得前仰后合", "坐在水边听风声，脑子里一片空白的放松"] },
+    { q: "（终局密码）最后凭直觉选一个最代表你旅行状态的意象：", opts: ["云端慢卧", "寻味食光", "逐光猎影", "街巷漫游", "微醺夜色", "破风穿行", "沸腾烟火", "静谧水岸"] }
+  ];
+
+  // 表格一：8x8 矩阵
+  const MATRIX = {
+    1: { A: "M-02", B: "M-01", C: "M-01", D: "M-02", E: "M-02", F: "M-03", G: "M-01", H: "M-02" },
+    2: { A: "M-04", B: "M-05", C: "M-04", D: "M-06", E: "M-04", F: "M-05", G: "M-06", H: "M-04" },
+    3: { A: "M-07", B: "M-07", C: "M-08", D: "M-09", E: "M-08", F: "M-09", G: "M-07", H: "M-09" },
+    4: { A: "M-10", B: "M-11", C: "M-10", D: "M-10", E: "M-12", F: "M-10", G: "M-11", H: "M-12" },
+    5: { A: "M-13", B: "M-14", C: "M-13", D: "M-13", E: "M-14", F: "M-13", G: "M-14", H: "M-15" },
+    6: { A: "M-03", B: "M-03", C: "M-03", D: "M-10", E: "M-03", F: "M-03", G: "M-01", H: "M-10" },
+    7: { A: "M-08", B: "M-08", C: "M-16", D: "M-16", E: "M-08", F: "M-16", G: "M-08", H: "M-16" },
+    8: { A: "M-15", B: "M-12", C: "M-15", D: "M-15", E: "M-12", F: "M-15", G: "M-12", H: "M-15" }
+  };
+
+  // 表格二：16 座元旦旅游城市
+  const CITIES = {
+    "M-01": { city: "哈尔滨", vibe: "冰雪童话不夜城", tips: ["冰雪大世界亮灯瞬间", "中央大街马迭尔冰棍", "老道外铁锅炖与澡堂文化"] },
+    "M-02": { city: "延吉", vibe: "边陲飘雪小首尔", tips: ["弹幕墙打卡", "水上市场早市打糕米肠", "雪地延边烤肉配冰冷面"] },
+    "M-03": { city: "阿勒泰 / 长白山", vibe: "极致旷野雪国", tips: ["禾木雪景木屋 / 天池雾凇漂流", "粉雪滑雪体验", "零下二十度户外雪地温泉"] },
+    "M-04": { city: "三亚 / 万宁", vibe: "25℃ 果冻海逃亡", tips: ["椰梦长廊日落", "日月湾沿海公路小电驴骑行", "沙滩微醺清吧"] },
+    "M-05": { city: "北海", vibe: "慢调银滩暖冬", tips: ["涠洲岛火山石滩抓螃蟹", "侨港风情街虾饼糖水", "环岛看日落"] },
+    "M-06": { city: "厦门", vibe: "文艺海岸旧时光", tips: ["鼓浪屿老别墅巷弄漫步", "黄厝海边日出", "沙坡尾咖啡与沙茶面"] },
+    "M-07": { city: "成都", vibe: "安逸市井碳水乡", tips: ["人民公园晒太阳喝盖碗茶", "抚琴夜市扫街", "巷子深处老火锅跨年"] },
+    "M-08": { city: "重庆", vibe: "8D魔幻赛博山城", tips: ["洪崖洞千厮门跨年灯火", "山城步道漫步", "防空洞老火锅与江湖菜"] },
+    "M-09": { city: "顺德 / 潮汕", vibe: "骨灰级味蕾天堂", tips: ["一天吃六顿不重样（双皮奶/牛肉火锅/生腌/鱼生）", "清晖园慢逛", "巷尾夜宵砂锅粥收尾"] },
+    "M-10": { city: "大理", vibe: "风花雪月治愈地", tips: ["洱海生态廊道骑行", "喜洲稻田喝手冲", "沙溪古镇晒太阳发呆"] },
+    "M-11": { city: "丽江 / 香格里拉", vibe: "雪山古镇日光浴", tips: ["玉龙雪山蓝月谷", "束河古镇烤太阳发呆", "纳西族火塘火锅"] },
+    "M-12": { city: "景德镇", vibe: "瓷都慢调文艺村", tips: ["陶溪川创意夜市淘手作", "三宝村骑小电驴", "亲手拉坯烧一个专属杯子"] },
+    "M-13": { city: "西安", vibe: "十三朝古都灯火", tips: ["大唐不夜城盛唐夜游", "城墙落日骑行", "洒金桥早市胡辣汤肉夹馍"] },
+    "M-14": { city: "泉州", vibe: "半城烟火半城仙", tips: ["西街古城簪花拍照", "洛伽寺海上古庙听海浪", "姜母鸭与四果汤"] },
+    "M-15": { city: "苏州 / 扬州", vibe: "烟雨江南慢生活", tips: ["平江路 / 东关街清晨散步", "园林听评弹", "临河喝早茶吃蟹黄汤包"] },
+    "M-16": { city: "长沙", vibe: "永不打烊烟火城", tips: ["橘子洲头吹江风", "五一广场夜市茶颜悦色连喝", "凌晨小龙虾与坡子街"] }
+  };
+
+  const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+  const state = {
+    mode: "num", // "num" | "let"
+    qIndex: 0,
+    numAnswers: new Array(22).fill(null),
+    letAnswers: new Array(22).fill(null),
+    numCode: "",
+    letCode: "",
+    lastSingleMode: "num",
+    decoded: null,
+    animTimer: null
+  };
+
+  // DOM 引用
+  const views = {
+    home: document.getElementById("view-home"),
+    quiz: document.getElementById("view-quiz"),
+    single: document.getElementById("view-single-result"),
+    result: document.getElementById("view-result")
+  };
+
+  const elSelectNum = document.getElementById("select-num");
+  const elSelectLet = document.getElementById("select-let");
+  const elToast = document.getElementById("toast");
+
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => elToast.classList.remove("show"), 2200);
+  }
+
+  function switchView(name) {
+    Object.keys(views).forEach(k => views[k].classList.toggle("active", k === name));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // 计分算法：22题众数 -> 平局取第18-22题众数 -> 再平局取第22题
+  function computeCode(answers, isNum) {
+    const mapFn = idx => isNum ? String(idx + 1) : LETTERS[idx];
+    const counts = {};
+    answers.forEach(a => {
+      const key = mapFn(a);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    const maxCount = Math.max(...Object.values(counts));
+    let candidates = Object.keys(counts).filter(k => counts[k] === maxCount);
+    if (candidates.length === 1) return candidates[0];
+
+    // 平局取第 18–22 题（索引 17..21）众数
+    const tailCounts = {};
+    candidates.forEach(c => { tailCounts[c] = 0; });
+    for (let i = 17; i < 22; i++) {
+      const k = mapFn(answers[i]);
+      if (k in tailCounts) tailCounts[k]++;
+    }
+    const maxTail = Math.max(...Object.values(tailCounts));
+    candidates = candidates.filter(c => tailCounts[c] === maxTail);
+    if (candidates.length === 1) return candidates[0];
+
+    // 再平局取第 22 题
+    const q22 = mapFn(answers[21]);
+    if (candidates.includes(q22)) return q22;
+    for (let i = 21; i >= 17; i--) {
+      const k = mapFn(answers[i]);
+      if (candidates.includes(k)) return k;
+    }
+    return candidates[0];
+  }
+
+  function updateHomeStatus() {
+    if (state.numCode) {
+      document.getElementById("status-num-sub").textContent = "已完成测试 · 你的数字密码：" + state.numCode;
+      document.getElementById("status-num-badge").textContent = "密码 " + state.numCode;
+      elSelectNum.value = state.numCode;
+    }
+    if (state.letCode) {
+      document.getElementById("status-let-sub").textContent = "已完成测试 · 你的字母密码：" + state.letCode;
+      document.getElementById("status-let-badge").textContent = "密码 " + state.letCode;
+      elSelectLet.value = state.letCode;
+    }
+  }
+
+  function startQuiz(mode) {
+    state.mode = mode;
+    state.qIndex = 0;
+    if (mode === "num") state.numAnswers.fill(null);
+    else state.letAnswers.fill(null);
+    renderQuestion();
+    switchView("quiz");
+  }
+
+  function renderQuestion() {
+    const isNum = state.mode === "num";
+    const list = isNum ? NUM_QUESTIONS : LET_QUESTIONS;
+    const answers = isNum ? state.numAnswers : state.letAnswers;
+    const item = list[state.qIndex];
+
+    const pill = document.getElementById("quiz-mode-pill");
+    pill.textContent = isNum ? "密码A · 数字卷" : "密码B · 字母卷";
+    pill.classList.toggle("orange", !isNum);
+
+    const header = document.getElementById("quiz-card-header");
+    header.classList.toggle("orange", !isNum);
+
+    document.getElementById("quiz-progress-text").textContent = (state.qIndex + 1) + " / 22";
+    document.getElementById("quiz-q-code").textContent = "Q-" + String(state.qIndex + 1).padStart(2, "0");
+    document.getElementById("quiz-progress-bar").style.width = (((state.qIndex + 1) / 22) * 100) + "%";
+    document.getElementById("quiz-question-text").textContent = (state.qIndex + 1) + ". " + item.q;
+
+    const optsBox = document.getElementById("quiz-options");
+    optsBox.innerHTML = "";
+    item.opts.forEach((txt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn" + (!isNum ? " orange-mode" : "") + (answers[state.qIndex] === idx ? " selected" : "");
+      btn.innerHTML = '<span class="opt-letter">' + LETTERS[idx] + '</span><span>' + txt + '</span>';
+      btn.addEventListener("click", () => handleSelectOption(idx));
+      optsBox.appendChild(btn);
+    });
+
+    const prevBtn = document.getElementById("btn-prev-q");
+    prevBtn.style.visibility = state.qIndex === 0 ? "hidden" : "visible";
+  }
+
+  function handleSelectOption(optIdx) {
+    const isNum = state.mode === "num";
+    const answers = isNum ? state.numAnswers : state.letAnswers;
+    answers[state.qIndex] = optIdx;
+
+    // 高亮反馈
+    const btns = document.querySelectorAll("#quiz-options .option-btn");
+    btns.forEach((b, i) => b.classList.toggle("selected", i === optIdx));
+
+    setTimeout(() => {
+      if (state.qIndex < 21) {
+        state.qIndex++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        finishQuiz();
+      }
+    }, 160);
+  }
+
+  function finishQuiz() {
+    const isNum = state.mode === "num";
+    const code = computeCode(isNum ? state.numAnswers : state.letAnswers, isNum);
+    state.lastSingleMode = state.mode;
+    if (isNum) state.numCode = code;
+    else state.letCode = code;
+
+    updateHomeStatus();
+
+    const codeBox = document.getElementById("single-code-box");
+    codeBox.textContent = code;
+    codeBox.classList.toggle("orange", !isNum);
+    document.getElementById("single-header").classList.toggle("orange", !isNum);
+    document.getElementById("single-label").textContent = isNum ? "密码A · 数字卷已完成" : "密码B · 字母卷已完成";
+    document.getElementById("btn-go-other-quiz").textContent = isNum ? "我来替 TA 测【密码B · 字母卷】" : "我来替 TA 测【密码A · 数字卷】";
+    switchView("single");
+  }
+
+  function buildMatrixGrid(targetNum, targetLet) {
+    const grid = document.getElementById("matrix-grid");
+    grid.innerHTML = "";
+    // 表头
+    const corner = document.createElement("div");
+    corner.className = "m-cell m-head";
+    corner.textContent = "A\\B";
+    grid.appendChild(corner);
+    LETTERS.forEach(l => {
+      const h = document.createElement("div");
+      h.className = "m-cell m-head" + (l === targetLet ? " col-hi" : "");
+      h.textContent = l;
+      grid.appendChild(h);
+    });
+    // 8行
+    for (let r = 1; r <= 8; r++) {
+      const rh = document.createElement("div");
+      rh.className = "m-cell m-head" + (String(r) === String(targetNum) ? " row-hi" : "");
+      rh.textContent = String(r);
+      grid.appendChild(rh);
+
+      LETTERS.forEach(l => {
+        const cell = document.createElement("div");
+        const mcode = MATRIX[r][l];
+        cell.className = "m-cell";
+        cell.textContent = mcode.replace("M-", "");
+        cell.dataset.r = String(r);
+        cell.dataset.l = l;
+        grid.appendChild(cell);
+      });
+    }
+  }
+
+  function runDualDecode(num, letCode) {
+    clearTimeout(state.animTimer);
+    const mcode = MATRIX[num][letCode];
+    const cityInfo = CITIES[mcode];
+    state.decoded = { num, letCode, mcode, ...cityInfo };
+
+    document.getElementById("anim-pair-tag").textContent = num + " × " + letCode;
+    document.getElementById("anim-step-label").textContent = "第一步：正在匹配表格一（8×8 旅行磁极矩阵）…";
+    document.getElementById("anim-mcode").textContent = "M-??";
+    document.getElementById("step1-card").style.display = "block";
+    document.getElementById("step2-wrap").style.display = "none";
+
+    buildMatrixGrid(num, letCode);
+    switchView("result");
+
+    // 动画：高亮行列并锁定目标代号
+    setTimeout(() => {
+      const cells = document.querySelectorAll("#matrix-grid .m-cell[data-r]");
+      cells.forEach(c => {
+        if (c.dataset.r === String(num)) c.classList.add("row-hi");
+        if (c.dataset.l === letCode) c.classList.add("col-hi");
+        if (c.dataset.r === String(num) && c.dataset.l === letCode) {
+          c.classList.add("target-hi");
+        }
+      });
+      document.getElementById("anim-step-label").textContent = "第一步完成！成功锁定神秘旅行代号";
+      document.getElementById("anim-mcode").textContent = mcode;
+    }, 500);
+
+    // 第二步：翻开登机牌
+    state.animTimer = setTimeout(() => {
+      document.getElementById("res-city").textContent = cityInfo.city;
+      document.getElementById("res-vibe").textContent = cityInfo.vibe;
+      document.getElementById("res-stamp").innerHTML = mcode + "<br>CONFIRMED";
+      document.getElementById("res-num").textContent = num;
+      document.getElementById("res-let").textContent = letCode;
+      document.getElementById("res-mcode").textContent = mcode;
+
+      const ul = document.getElementById("res-play-list");
+      ul.innerHTML = "";
+      cityInfo.tips.forEach((t, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = '<span class="playcard-dot">D' + (idx + 1) + '</span><span>' + t + '</span>';
+        ul.appendChild(li);
+      });
+
+      document.getElementById("step2-wrap").style.display = "block";
+    }, 1450);
+  }
+
+  // 使用纯 Canvas 绘制复古登机牌海报
+  function generatePoster() {
+    if (!state.decoded) return;
+    const d = state.decoded;
+    const canvas = document.createElement("canvas");
+    const W = 750, H = 1180;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // 背景米白
+    ctx.fillStyle = "#FAF9F6";
+    ctx.fillRect(0, 0, W, H);
+
+    // 网格点阵
+    ctx.fillStyle = "rgba(30, 58, 138, 0.08)";
+    for (let x = 20; x < W; x += 24) {
+      for (let y = 20; y < H; y += 24) {
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+
+    // 登机牌主卡片
+    const px = 42, py = 46, pw = W - 84, ph = H - 92;
+    ctx.fillStyle = "#FFFFFF";
+    roundRect(ctx, px, py, pw, ph, 28, true, false);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#1E3A8A";
+    roundRect(ctx, px, py, pw, ph, 28, false, true);
+
+    // 顶部克莱因蓝横幅
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, px, py, pw, 126, 28, true, false);
+    ctx.clip();
+    ctx.fillStyle = "#1E3A8A";
+    ctx.fillRect(px, py, pw, 126);
+    ctx.restore();
+
+    ctx.fillStyle = "#EA580C";
+    roundRect(ctx, px + 34, py + 28, 120, 30, 8, true, false);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText("NYD-2026", px + 52, py + 49);
+
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("元旦双表解码登机牌", px + 34, py + 100);
+
+    ctx.font = "bold 18px monospace";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText("AIR-CIPHER // " + d.mcode, px + 440, py + 50);
+
+    // 落地城市
+    ctx.fillStyle = "#64748B";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText("FINAL DESTINATION · 最终落地城市", px + 36, py + 186);
+
+    ctx.fillStyle = "#1E3A8A";
+    ctx.font = "bold 58px sans-serif";
+    ctx.fillText(d.city, px + 36, py + 258);
+
+    // 气质暗号胶囊
+    ctx.fillStyle = "#FFF7ED";
+    roundRect(ctx, px + 36, py + 282, 320, 46, 12, true, false);
+    ctx.fillStyle = "#EA580C";
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillText("✦ " + d.vibe, px + 54, py + 313);
+
+    // 印章
+    ctx.save();
+    ctx.translate(px + 540, py + 230);
+    ctx.rotate(-0.14);
+    ctx.strokeStyle = "#DC2626";
+    ctx.lineWidth = 4;
+    roundRect(ctx, -70, -40, 140, 80, 12, false, true);
+    ctx.fillStyle = "#DC2626";
+    ctx.font = "bold 24px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(d.mcode, 0, -4);
+    ctx.font = "bold 18px monospace";
+    ctx.fillText("CONFIRMED", 0, 24);
+    ctx.restore();
+
+    // 密码信息格
+    ctx.fillStyle = "#FAF9F6";
+    roundRect(ctx, px + 36, py + 356, pw - 72, 108, 18, true, false);
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 2;
+    roundRect(ctx, px + 36, py + 356, pw - 72, 108, 18, false, true);
+
+    const cols = [
+      { k: "密码A · 数字卷", v: d.num },
+      { k: "密码B · 字母卷", v: d.letCode },
+      { k: "旅行神秘代号", v: d.mcode }
+    ];
+    cols.forEach((c, i) => {
+      const cx = px + 60 + i * 195;
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText(c.k, cx, py + 394);
+      ctx.fillStyle = i === 2 ? "#EA580C" : "#0F172A";
+      ctx.font = "bold 34px monospace";
+      ctx.fillText(c.v, cx, py + 440);
+    });
+
+    // 虚线撕票线
+    ctx.save();
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px + 20, py + 502);
+    ctx.lineTo(px + pw - 20, py + 502);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3天2夜隐藏玩法卡
+    ctx.fillStyle = "#FFF7ED";
+    roundRect(ctx, px + 36, py + 536, pw - 72, 340, 20, true, false);
+    ctx.strokeStyle = "#FDBA74";
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, px + 36, py + 536, pw - 72, 340, 20, false, true);
+
+    ctx.fillStyle = "#EA580C";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("✈ 3天2夜隐藏玩法卡", px + 62, py + 584);
+
+    d.tips.forEach((tip, idx) => {
+      const ty = py + 636 + idx * 80;
+      ctx.fillStyle = "#EA580C";
+      roundRect(ctx, px + 62, ty - 24, 42, 34, 8, true, false);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText("D" + (idx + 1), px + 71, ty - 1);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 23px sans-serif";
+      wrapText(ctx, tip, px + 120, ty - 1, pw - 196, 30);
+    });
+
+    // 底部条形码装饰
+    let bx = px + 36;
+    const by = py + 920;
+    ctx.fillStyle = "#0F172A";
+    for (let i = 0; i < 66; i++) {
+      const bw = (i % 3 === 0) ? 6 : (i % 2 === 0 ? 3 : 2);
+      if (bx + bw < px + pw - 36) {
+        ctx.fillRect(bx, by, bw, 56);
+      }
+      bx += bw + ((i % 4) + 3);
+    }
+
+    ctx.fillStyle = "#64748B";
+    ctx.font = "16px monospace";
+    ctx.fillText("DUAL-TABLE CIPHER · HAPPY NEW YEAR 2026", px + 36, py + 1010);
+
+    const dataUrl = canvas.toDataURL("image/png");
+    document.getElementById("poster-img").src = dataUrl;
+    const dl = document.getElementById("poster-download");
+    dl.href = dataUrl;
+    dl.download = "元旦登机牌-" + d.city.replace(/\s*\/\s*/g, "_") + ".png";
+    document.getElementById("poster-modal").classList.add("open");
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    let line = "";
+    let curY = y;
+    for (let i = 0; i < text.length; i++) {
+      const testLine = line + text[i];
+      if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+        ctx.fillText(line, x, curY);
+        line = text[i];
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, x, curY);
+  }
+
+  // 事件绑定
+  document.getElementById("btn-start-num").addEventListener("click", () => startQuiz("num"));
+  document.getElementById("btn-start-let").addEventListener("click", () => startQuiz("let"));
+  document.getElementById("btn-quiz-home").addEventListener("click", () => switchView("home"));
+
+  document.getElementById("btn-prev-q").addEventListener("click", () => {
+    if (state.qIndex > 0) {
+      state.qIndex--;
+      renderQuestion();
+    }
+  });
+
+  document.getElementById("btn-copy-single").addEventListener("click", () => {
+    const isNum = state.lastSingleMode === "num";
+    const code = isNum ? state.numCode : state.letCode;
+    const text = (isNum ? "我的元旦密码A（数字卷）是：" : "我的元旦密码B（字母卷）是：") + code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("已复制：" + text)).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("已复制：" + text);
+    } catch (e) {
+      showToast("请记住你的密码：" + text);
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById("btn-go-other-quiz").addEventListener("click", () => {
+    startQuiz(state.lastSingleMode === "num" ? "let" : "num");
+  });
+
+  document.getElementById("btn-single-to-decoder").addEventListener("click", () => {
+    switchView("home");
+    setTimeout(() => {
+      document.getElementById("select-num").scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+  });
+
+  document.getElementById("btn-decode").addEventListener("click", () => {
+    const n = elSelectNum.value;
+    const l = elSelectLet.value;
+    if (!n || !l) {
+      showToast("请先填入两人的密码（数字 1–8 和字母 A–H）");
+      return;
+    }
+    runDualDecode(n, l);
+  });
+
+  document.getElementById("btn-gen-poster").addEventListener("click", generatePoster);
+  document.getElementById("btn-back-home-res").addEventListener("click", () => switchView("home"));
+  document.getElementById("btn-close-modal").addEventListener("click", () => {
+    document.getElementById("poster-modal").classList.remove("open");
+  });
+  document.getElementById("poster-modal").addEventListener("click", e => {
+    if (e.target.id === "poster-modal") {
+      document.getElementById("poster-modal").classList.remove("open");
+    }
+  });
+})();
+</script>
+</body>
+</html>
